@@ -65,3 +65,7 @@ final class UsageLimits{
         return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
     }
 }
+
+// M7 : toute la pile IA (chat, insights, comportement, photo) passe par
+// CountingAISender qui appelle ce compteur — un seul point de comptage.
+extension UsageLimits: AIMessageCounting {}

@@ -125,8 +125,14 @@ final class ModerationStore {
         self.submitter = submitter
         // En mode tests UI / captures, on considère les règles acceptées dès l'init
         // (synchronement, avant toute vue) pour que le fullScreenCover ne bloque pas.
+        // DEBUG uniquement (red-team M5) : en Release, `-uiTesting` ne doit rien
+        // activer — sinon ce serait une porte dérobée compilée dans la version livrée.
+        #if DEBUG
         let uiTesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
         hasAcceptedTerms = uiTesting || defaults.bool(forKey: termsKey)
+        #else
+        hasAcceptedTerms = defaults.bool(forKey: termsKey)
+        #endif
         if let arr = defaults.stringArray(forKey: blockedKey) { blockedAuthors = Set(arr) }
         if let arr = defaults.stringArray(forKey: reportedKey) { reportedIDs = Set(arr) }
         if let data = defaults.data(forKey: pendingKey),

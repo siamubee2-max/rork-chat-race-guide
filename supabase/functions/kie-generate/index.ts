@@ -18,6 +18,7 @@
 //          (402 tier required | 429 quota exceeded | 401 | 400 | 500)
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { validateImagePayload, checkBodySize } from "../_shared/validation.ts";
 
 const REQUIRED_TIER_RANK = 1; // pro
 const DAILY_LIMIT = 5;
@@ -176,6 +177,26 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Le Photo Booth nécessite un abonnement Pro actif." }, 402);
   }
 
+  // --- Validate input FIRST (red-team M1 : un corps invalide ne doit jamais
+  //     brûler un crédit de génération ; M2 : corps limité avant parsing) ---
+  const bodyTooLarge = checkBodySize(req, 10 * 1024 * 1024);
+  if (bodyTooLarge) return json({ error: bodyTooLarge.error }, bodyTooLarge.status);
+  let parsed: { imageBase64?: unknown; preset?: unknown };
+  try {
+    parsed = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+  const validated = validateImagePayload(parsed);
+  if (!validated.ok) return json({ error: validated.error }, validated.status);
+  const imageBase64 = validated.imageBase64!;
+
+  const preset = parsed?.preset;
+  const prompt = typeof preset === "string" ? PRESET_PROMPTS[preset] : undefined;
+  if (!prompt) {
+    return json({ error: `Unknown preset: ${preset}` }, 400);
+  }
+
   // --- Per-user daily quota (atomic) ---
   const { data: allowed, error: quotaErr } = await admin.rpc(
     "check_and_increment_kie_usage",
@@ -184,27 +205,6 @@ Deno.serve(async (req: Request) => {
   if (quotaErr) return json({ error: "Quota check failed." }, 500);
   if (allowed !== true) {
     return json({ error: `Limite quotidienne atteinte (${DAILY_LIMIT}/jour).` }, 429);
-  }
-
-  let imageBase64: string;
-  let preset: string;
-  try {
-    const parsed = await req.json();
-    imageBase64 = parsed?.imageBase64;
-    preset = parsed?.preset;
-  } catch {
-    return json({ error: "Invalid JSON body" }, 400);
-  }
-
-  if (typeof imageBase64 !== "string" || imageBase64.length === 0) {
-    return json({ error: "imageBase64 is required" }, 400);
-  }
-  if (imageBase64.length > MAX_IMAGE_BASE64) {
-    return json({ error: "Image payload too large." }, 413);
-  }
-  const prompt = typeof preset === "string" ? PRESET_PROMPTS[preset] : undefined;
-  if (!prompt) {
-    return json({ error: `Unknown preset: ${preset}` }, 400);
   }
 
   try {

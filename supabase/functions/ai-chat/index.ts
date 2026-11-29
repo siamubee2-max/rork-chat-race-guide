@@ -12,6 +12,7 @@
 // UsageLimits.swift: freeAILimit, daily window). PRO_DAILY is a generous cost cap.
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { validateChatBody, checkBodySize } from "../_shared/validation.ts";
 
 const FREE_DAILY = 15;
 const PRO_DAILY = 200;
@@ -55,6 +56,22 @@ Deno.serve(async (req: Request) => {
   const userId = userData?.user?.id;
   if (userErr || !userId) return json({ error: "Unauthorized" }, 401);
 
+  // --- Validate input FIRST (red-team M1 : un corps invalide ne doit jamais
+  //     brûler un crédit ; M2 : rôles limités à user/assistant, tailles bornées
+  //     et corps limité AVANT parsing) ---
+  const bodyTooLarge = checkBodySize(req, 256 * 1024);
+  if (bodyTooLarge) return json({ error: bodyTooLarge.error }, bodyTooLarge.status);
+  let parsed: unknown;
+  try {
+    parsed = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+  const validated = validateChatBody(parsed);
+  if (!validated.ok) return json({ error: validated.error }, validated.status);
+  const messages = validated.messages;
+  const systemPrompt = validated.systemPrompt;
+
   // --- Tier-aware per-user daily quota (atomic) ---
   const { data: profile } = await admin
     .from("profiles").select("subscription_tier, subscription_expiry").eq("id", userId).single();
@@ -69,27 +86,6 @@ Deno.serve(async (req: Request) => {
   );
   if (quotaErr) return json({ error: "Quota check failed." }, 500);
   if (allowed !== true) return json({ error: `Limite quotidienne atteinte (${limit}/jour).` }, 429);
-
-  // --- Validate input ---
-  let messages: { role: string; content: string }[];
-  let systemPrompt: string | undefined;
-  try {
-    const parsed = await req.json();
-    messages = parsed?.messages;
-    systemPrompt = parsed?.systemPrompt;
-  } catch {
-    return json({ error: "Invalid JSON body" }, 400);
-  }
-  if (!Array.isArray(messages) || messages.length === 0) {
-    return json({ error: "messages is required" }, 400);
-  }
-  if (messages.length > MAX_MESSAGES) {
-    return json({ error: "Too many messages." }, 413);
-  }
-  const totalChars = messages.reduce((n, m) => n + (typeof m?.content === "string" ? m.content.length : 0), 0);
-  if (totalChars > MAX_TOTAL_CHARS) {
-    return json({ error: "Conversation too long." }, 413);
-  }
 
   const openaiMessages = [
     { role: "system", content: systemPrompt ?? "Tu es Purrly, un assistant IA expert en santé et bien-être félin." },

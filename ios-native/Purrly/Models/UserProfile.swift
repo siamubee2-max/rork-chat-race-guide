@@ -16,6 +16,15 @@ struct UserProfile: Identifiable, Equatable {
     var name: String
     var subscriptionTier: SubscriptionTier
     var subscriptionExpiry: Date?
+
+    /// Premium actif = palier payant ET expiration valide dans le futur.
+    /// Miroir exact de la règle serveur (edge functions : `rank >= 1 &&
+    /// expiry > now`, sans expiration = refusé). Red-team M6 : l'UI ignorait
+    /// `subscriptionExpiry` et affichait premium après expiration.
+    var isPremiumActive: Bool {
+        guard subscriptionTier.isPremium, let expiry = subscriptionExpiry else { return false }
+        return expiry > Date()
+    }
 }
 
 struct CommunityPost: Identifiable, Hashable {

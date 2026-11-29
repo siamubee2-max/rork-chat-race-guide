@@ -196,7 +196,6 @@ struct AssistantChatView: View {
                     )
                 )
                 AssistantChatView.saveHistory(messages)
-                environment.limits.recordAIMessage()  // met à jour le compteur "messages restants"
             } catch {
                 errorText = error.localizedDescription
                 messages.append(

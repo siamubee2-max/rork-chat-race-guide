@@ -50,7 +50,10 @@ final class AuthService{
 
     /// Hook réservé aux tests UI (lancé via l'argument `-uiTesting`).
     /// Place l'app dans un état connecté déterministe, sans réseau.
+    /// **DEBUG uniquement** (red-team M5) : en Release, `-uiTesting` ne fait rien,
+    /// sinon n'importe quel lancement avec cet argument obtiendrait le palier pro.
     func enterUITestMode() {
+        #if DEBUG
         // Token factice : les services réseau exigent un accessToken non vide
         // (le stub StubURLProtocol répond sans le valider).
         try? KeychainStore.save("uitest-token", for: .accessToken)
@@ -59,24 +62,31 @@ final class AuthService{
             email: "uitest@purrly.app",
             name: "UITest",
             subscriptionTier: .pro,
-            subscriptionExpiry: nil
+            // Fixture : expiration lointaine — la règle serveur (et donc
+            // isPremiumActive) exige une date valide (red-team M6).
+            subscriptionExpiry: .distantFuture
         )
         isLoading = false
+        #endif
     }
 
     func bootstrap() async {
         defer { isLoading = false }
         guard let client else {
-            // Mode démo hors-ligne si Supabase non configuré
+            // Mode démo hors-ligne si Supabase non configuré.
+            // DEBUG uniquement (red-team M5) : en Release, une config manquante
+            // ne doit pas accorder le premium à n'importe quel identifiant.
+            #if DEBUG
             if let email = KeychainStore.read(.accessToken), !email.isEmpty {
                 currentUser = UserProfile(
                     id: "local-demo",
                     email: email,
                     name: "Utilisateur",
                     subscriptionTier: .premium,
-                    subscriptionExpiry: nil
+                    subscriptionExpiry: .distantFuture
                 )
             }
+            #endif
             return
         }
 
@@ -105,16 +115,23 @@ final class AuthService{
         let normalized = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
 
         guard let client else {
-            // Auth locale de secours pour développement
+            // Auth locale de secours pour développement. DEBUG uniquement
+            // (red-team M5) : en Release, sans Supabase, la connexion échoue
+            // au lieu d'octroyer le premium à n'importe quelles crédentielles.
+            #if DEBUG
             try? KeychainStore.save(normalized, for: .accessToken)
             currentUser = UserProfile(
                 id: "local-\(normalized)",
                 email: normalized,
                 name: normalized.components(separatedBy: "@").first ?? "Utilisateur",
                 subscriptionTier: .premium,   // démo hors-ligne uniquement (Supabase non configuré)
-                subscriptionExpiry: nil
+                subscriptionExpiry: .distantFuture
             )
             return true
+            #else
+            lastError = "Service indisponible."
+            return false
+            #endif
         }
 
         do {

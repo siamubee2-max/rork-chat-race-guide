@@ -61,23 +61,29 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
     return mapProfile(data);
   };
 
-  // Listen to Supabase auth state changes
+  // Listen to Supabase auth state changes.
+  // M9 (red-team 2026-11-27) : ne JAMAIS await des appels Supabase DANS le
+  // callback onAuthStateChange — piège connu de blocage (le callback garde le
+  // verrou interne de supabase-js ; les requêtes dedans peuvent débloquer en
+  // deadlock). Le travail est déporté hors du callback via setTimeout.
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (event === 'SIGNED_OUT') {
-          setCurrentUser(null);
-          setIsLoading(false);
-          return;
-        }
+      (event, session) => {
+        setTimeout(async () => {
+          if (event === 'SIGNED_OUT') {
+            setCurrentUser(null);
+            setIsLoading(false);
+            return;
+          }
 
-        if (session?.user) {
-          const user = await loadProfile(session.user.id, session.user.email!);
-          setCurrentUser(user);
-        } else {
-          setCurrentUser(null);
-        }
-        setIsLoading(false);
+          if (session?.user) {
+            const user = await loadProfile(session.user.id, session.user.email!);
+            setCurrentUser(user);
+          } else {
+            setCurrentUser(null);
+          }
+          setIsLoading(false);
+        }, 0);
       }
     );
 

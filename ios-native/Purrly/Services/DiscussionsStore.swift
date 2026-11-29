@@ -43,8 +43,11 @@ final class DiscussionsStore {
             let threadRows: [ThreadRow] = try await db.from("discussion_threads")
                 .select().order("created_at", ascending: false).limit(30).execute().value
 
+            // M8 : borne la requête — PostgREST tronque silencieusement au
+            // plafond de lignes ; on limite explicitement par fil récent.
             let msgRows: [MsgRow] = try await db.from("discussion_messages")
-                .select().order("created_at", ascending: true).execute().value
+                .select().order("created_at", ascending: true)
+                .limit(500).execute().value
 
             threads = threadRows.map { t in
                 let msgs = msgRows.filter { $0.thread_id == t.id }.map { m in
