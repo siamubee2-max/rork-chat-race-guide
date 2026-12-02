@@ -14,10 +14,18 @@ const getRequiredServerEnv = (name: string): string => {
 };
 
 // ---------------------------------------------------------------------------
-// Supabase admin client
+// Supabase client — identité de l'appelant, JAMAIS service-role
 // ---------------------------------------------------------------------------
+// Red-team 2026-12-02 : ce module utilisait la SERVICE_ROLE_KEY comme clé de
+// base. Sans token, PostgREST recevait `Authorization: Bearer <service_key>` →
+// rôle `service` → RLS contournée sur toute requête `publicProcedure`. Le
+// client tRPC agit désormais sous l'identité de l'appelant : clé anon + JWT
+// utilisateur en header (rôle `authenticated`, RLS appliquée) ; sans JWT,
+// rôle `anon` (RLS appliquée). Les opérations vraiment admin vivent dans les
+// edge functions Supabase, qui vérifient le JWT et utilisent la service-role
+// de façon légitime.
 const supabaseUrl = getRequiredServerEnv("EXPO_PUBLIC_SUPABASE_URL");
-const supabaseKey = getRequiredServerEnv("SUPABASE_SERVICE_ROLE_KEY");
+const supabaseKey = getRequiredServerEnv("EXPO_PUBLIC_SUPABASE_ANON_KEY");
 
 // OpenAI API key — server-side only, never sent to client
 export const getOpenAIKey = (): string => {
@@ -26,7 +34,9 @@ export const getOpenAIKey = (): string => {
   return key;
 };
 
-// We create a server-side client per-request so we can set the auth header.
+// Un client par requête pour porter le JWT de l'appelant. PostgREST résout le
+// rôle depuis le header Authorization : JWT valide → `authenticated` (RLS),
+// absent → `anon` (RLS). La clé anon reste dans `apikey`.
 function makeSupabaseClient(accessToken?: string) {
   return createClient(supabaseUrl, supabaseKey, {
     auth: {

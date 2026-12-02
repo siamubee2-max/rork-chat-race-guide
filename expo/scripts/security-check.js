@@ -28,6 +28,16 @@ const checks = [
     message: 'Profile update schema must not allow direct subscription tier mutation.',
   },
   {
+    file: 'backend/trpc/create-context.ts',
+    pattern: /SUPABASE_SERVICE_ROLE_KEY/,
+    message: 'tRPC context must use the anon key + caller JWT (service-role bypasses RLS for unauthenticated requests).',
+  },
+  {
+    file: 'backend/trpc/routes/subscription.ts',
+    pattern: /subscription_(platform|entitlements)\s*[,}]/,
+    message: 'subscription_platform/subscription_entitlements columns do not exist in profiles (status route was returning 500).',
+  },
+  {
     file: 'scripts/setup-demo-account.js',
     pattern: /Password\s*:.*DEMO_PASSWORD/,
     message: 'Demo setup script must not print the configured password to logs.',
