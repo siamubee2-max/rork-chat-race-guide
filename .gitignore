@@ -25,3 +25,6 @@ ios-native/fastlane/README.md
 ios-native/fastlane/test_output/
 ios-native/fastlane/Preview.html
 **/fastlane/report.xml
+
+# Playwright CLI local session artifacts
+.playwright-cli/
