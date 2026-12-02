@@ -28,3 +28,4 @@ ios-native/fastlane/Preview.html
 
 # Playwright CLI local session artifacts
 .playwright-cli/
+expo/purrly-simulator.tar.gz

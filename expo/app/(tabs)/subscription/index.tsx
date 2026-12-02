@@ -513,14 +513,14 @@ export default function SubscriptionScreen() {
 
       <View style={[styles.legalContainer, isTablet && { maxWidth: contentMaxWidth, width: '100%' }]}>
         <Text style={styles.legalText}>
-          Le paiement sera débité sur votre compte Apple/Google Play à la confirmation de l'achat. L'abonnement se
+          Le paiement sera débité sur votre compte Apple/Google Play à la confirmation de l’achat. L’abonnement se
           renouvelle automatiquement sauf annulation au moins 24h avant la fin de la période en cours. Vous pouvez gérer
           vos abonnements dans les réglages de votre appareil.
         </Text>
         <View style={styles.legalLinks}>
           <Pressable onPress={() => Linking.openURL('https://siamubee2-max.github.io/purrly-legal/terms/')} style={styles.legalLink}>
             <ExternalLink size={12} color="#94a3b8" />
-            <Text style={styles.legalLinkText}>Conditions d'utilisation</Text>
+            <Text style={styles.legalLinkText}>Conditions d’utilisation</Text>
           </Pressable>
           <Text style={styles.legalSeparator}>·</Text>
           <Pressable onPress={() => Linking.openURL('https://siamubee2-max.github.io/purrly-legal/privacy/')} style={styles.legalLink}>

@@ -134,7 +134,7 @@ export default function SignupScreen() {
               style={styles.consentLink}
               onPress={() => Linking.openURL(TERMS_URL)}
             >
-              Conditions d'utilisation
+              Conditions d’utilisation
             </Text>
             {" "}et notre{" "}
             <Text

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import createContextHook from "@nkzw/create-context-hook";
 import { supabase } from "@/lib/supabase";
-import type { Session } from "@supabase/supabase-js";
 
 export type SubscriptionTier = 'free' | 'premium' | 'premium_plus' | 'family' | 'pro';
 
@@ -13,18 +12,6 @@ export interface User {
   subscriptionTier: SubscriptionTier;
   subscriptionExpiry?: string;
 }
-
-const LIFETIME_EXPIRY = '2125-01-01T00:00:00Z';
-
-// VIP accounts that get lifetime pro subscription — loaded from env to avoid
-// exposing real emails in source code. Format: comma-separated list.
-// Example in .env: EXPO_PUBLIC_VIP_EMAILS=admin@example.com,vip@example.com
-const VIP_EMAILS: string[] = (
-  process.env.EXPO_PUBLIC_VIP_EMAILS ?? ''
-)
-  .split(',')
-  .map((e) => e.trim().toLowerCase())
-  .filter(Boolean);
 
 const mapProfile = (profile: any): User => ({
   id: profile.id,
@@ -39,18 +26,11 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch profile from Supabase and apply VIP upgrade if needed
-  const loadProfile = async (userId: string, email: string): Promise<User | null> => {
-    const isVip = VIP_EMAILS.includes(email.toLowerCase());
-
-    if (isVip) {
-      // Ensure VIP has lifetime pro — upsert
-      await supabase
-        .from('profiles')
-        .update({ subscription_tier: 'pro', subscription_expiry: LIFETIME_EXPIRY })
-        .eq('id', userId);
-    }
-
+  // Fetch profile from Supabase. Le palier d'abonnement est la propriété du
+  // serveur (webhook RevenueCat → edge function) : le client ne l'écrit plus.
+  // Les colonnes de facturation sont d'ailleurs refusées aux clients par les
+  // privilèges colonnes (voir migration 20261127_profiles_revoke_billing_insert).
+  const loadProfile = async (userId: string, _email: string): Promise<User | null> => {
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -133,8 +113,6 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         return { success: false, error: "Le nom est requis" };
       }
 
-      const isVip = VIP_EMAILS.includes(normalizedEmail);
-
       const { data, error } = await supabase.auth.signUp({
         email: normalizedEmail,
         password,
@@ -156,22 +134,27 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
         return { success: false, error: "Erreur lors de l'inscription" };
       }
 
-      // Upsert profile with retry (trigger may have already created it)
+      // Repli si le trigger `on_auth_user_created` n'a pas créé la ligne :
+      // n'écrit QUE les colonnes autorisées aux clients (id, email, name) —
+      // les colonnes de facturation sont réservées au serveur (webhook
+      // RevenueCat / edge function). `ignoreDuplicates` = ON CONFLICT DO
+      // NOTHING, donc aucun privilège UPDATE requis quand le trigger a déjà
+      // créé le profil.
       let retries = 3;
       let profileCreated = false;
       while (retries > 0 && !profileCreated) {
         try {
-          const { error: upsertError } = await supabase.from('profiles').upsert({
-            id: data.user.id,
-            email: normalizedEmail,
-            name: normalizedName,
-            subscription_tier: isVip ? 'pro' : 'free',
-            subscription_expiry: isVip ? LIFETIME_EXPIRY : null,
-          });
+          const { error: upsertError } = await supabase
+            .from('profiles')
+            .upsert(
+              {
+                id: data.user.id,
+                email: normalizedEmail,
+                name: normalizedName,
+              },
+              { onConflict: 'id', ignoreDuplicates: true }
+            );
           if (!upsertError) {
-            profileCreated = true;
-          } else if (upsertError.code === '23505') {
-            // Duplicate key — profile already exists, that's fine
             profileCreated = true;
           } else {
             retries--;
@@ -265,23 +248,13 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
           ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
           : null;
 
-      if (tier === 'free') {
-        const { error } = await supabase
-          .from('profiles')
-          .update({
-            subscription_tier: 'free',
-            subscription_expiry: null,
-          })
-          .eq('id', currentUser.id);
-
-        if (error) {
-          if (__DEV__) console.error("Error downgrading subscription:", error);
-          return;
-        }
-      }
-
-      if (__DEV__ && tier !== 'free') {
-        console.warn('[Auth] Skipping client-side persistence for paid tier update');
+      // Le palier d'abonnement est écrit côté serveur uniquement (webhook
+      // RevenueCat → edge function, rôle service). Le client met seulement à
+      // jour son état local pour un rendu immédiat ; le serveur reste la
+      // source de vérité au prochain chargement de profil. Écrire ces
+      // colonnes ici serait de toute façon refusé par les privilèges colonnes.
+      if (__DEV__) {
+        console.warn('[Auth] Local tier state only — persistence is server-owned (RevenueCat webhook)');
       }
 
       setCurrentUser((prev) =>

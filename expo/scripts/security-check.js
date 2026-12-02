@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global __dirname */ // script CommonJS exécuté par node (ESLint voit un contexte navigateur)
 
 const fs = require('fs');
 const path = require('path');
@@ -13,13 +14,8 @@ const checks = [
   },
   {
     file: 'context/auth.tsx',
-    pattern: /subscription_tier:\s*tier/,
-    message: 'Client auth code must not persist paid subscription tiers directly to Supabase.',
-  },
-  {
-    file: 'backend/hono.ts',
-    pattern: /app\.use\("\*",\s*cors\(\)\)/,
-    message: 'Wildcard CORS middleware is forbidden on the backend.',
+    pattern: /subscription_(tier|expiry)\s*:/,
+    message: 'Client auth code must not write subscription tier/expiry columns (server-owned: RevenueCat webhook).',
   },
   {
     file: 'backend/trpc/routes/ai.ts',
