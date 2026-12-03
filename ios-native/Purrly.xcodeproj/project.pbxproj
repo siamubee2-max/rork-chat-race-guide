@@ -55,6 +55,7 @@
 		6A0CCCA319F46DD7A64C8CB7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A8D1FCB9CA5D2BF7D72DD426 /* Localizable.xcstrings */; };
 		6A498196888EAD4FF4827474 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = CEB9750F155C8C5E314B9B5A /* Supabase */; };
 		6AC37F78AA5EC761FAF6FE55 /* SubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC54478A0597ABCB0141157E /* SubscriptionService.swift */; };
+		6B1121AA60423F86AD6031A5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C15AA2A6E3101ECB2CF2C0D7 /* PrivacyInfo.xcprivacy */; };
 		6F44502BB8B5A28421272C76 /* SheltersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EF47EEF54F5C1A7A36992B /* SheltersView.swift */; };
 		71C01C44A766E38AABE7A44F /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7F1DE4759C3BAFE7F24A13C /* MainTabView.swift */; };
 		71F43B3D9F8C86C64DF9FCAC /* Achievement.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3EC1656961D1E8498B9213 /* Achievement.swift */; };
@@ -64,6 +65,7 @@
 		83DCACC939B572F20400D578 /* PurrlyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B37B721F386A44181A7AB8 /* PurrlyApp.swift */; };
 		84E105BC37A87FC28CE6C71F /* DailyLogsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F418566A00CCD08661EB910 /* DailyLogsView.swift */; };
 		878AC9A9DC5A7BCAA08D8B15 /* ExpenseFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CF2044B811A18532ACE77D7 /* ExpenseFormView.swift */; };
+		89D3DDE945AAC543F9A3953A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4E235D3E17FCEF92153BF627 /* PrivacyInfo.xcprivacy */; };
 		8ABDA6E681051F3DB453FDE6 /* VetDisclaimerBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA45DE54215A212D044F9ED /* VetDisclaimerBanner.swift */; };
 		8B4CF3A9C57F7163F0330028 /* CommunityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE5BD437518275FAA3C022 /* CommunityStore.swift */; };
 		8CD71C78B918A0F5BE914E1E /* CommunityLikeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4E52869CF47640F5AAB076 /* CommunityLikeTests.swift */; };
@@ -207,6 +209,7 @@
 		4190C08400AF9DD9BF81B17F /* RecordFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordFormView.swift; sourceTree = "<group>"; };
 		4B2D57545A8A740E59AC3675 /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
 		4D438B4B55491BD99EDDF49C /* PostDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostDetailView.swift; sourceTree = "<group>"; };
+		4E235D3E17FCEF92153BF627 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		53D05329F853D7833D1E5430 /* FirstAidView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstAidView.swift; sourceTree = "<group>"; };
 		53FE46F00C4FCF41909366A8 /* ReminderStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderStore.swift; sourceTree = "<group>"; };
 		54211531D4ADF28E875ECC3C /* CatsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatsListView.swift; sourceTree = "<group>"; };
@@ -272,6 +275,7 @@
 		BE891751BCC528FE410D0B15 /* DiscussionsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscussionsStoreTests.swift; sourceTree = "<group>"; };
 		BF9BF8D2D1E9428CBCD96B61 /* ExpensesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpensesListView.swift; sourceTree = "<group>"; };
 		C088BCC299B411B9DEC30BC6 /* ScanCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCameraView.swift; sourceTree = "<group>"; };
+		C15AA2A6E3101ECB2CF2C0D7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C1C181300D6021DF2C221D05 /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
 		C216B0E2126506AB1166EAD0 /* PurrlyWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurrlyWidget.swift; sourceTree = "<group>"; };
 		C5CBD45CFAB1051CA978D056 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
@@ -426,6 +430,7 @@
 		72D9ED55A94D78418BE21B93 /* PurrlyWidget */ = {
 			isa = PBXGroup;
 			children = (
+				4E235D3E17FCEF92153BF627 /* PrivacyInfo.xcprivacy */,
 				C216B0E2126506AB1166EAD0 /* PurrlyWidget.swift */,
 				DC5EFF4A03B69BC2C1F4F07D /* PurrlyWidgetBundle.swift */,
 			);
@@ -437,6 +442,7 @@
 			children = (
 				8A5E17ACD2CCBCFAE5C9CB3A /* Assets.xcassets */,
 				AD784FA9EF50AC4A69F7164A /* Info.plist */,
+				C15AA2A6E3101ECB2CF2C0D7 /* PrivacyInfo.xcprivacy */,
 				FEC756AFE6070CB8D1ED8957 /* Purrly.entitlements */,
 				E7B37B721F386A44181A7AB8 /* PurrlyApp.swift */,
 				77CACB1CB790062AC82D0715 /* App */,
@@ -694,6 +700,7 @@
 			buildConfigurationList = 66C7F3D86FE7AAB1C1AAAF4B /* Build configuration list for PBXNativeTarget "PurrlyWidget" */;
 			buildPhases = (
 				E3B47A479746BB67B88D42DA /* Sources */,
+				9E91AC4BC26EE09C6A0E283F /* Resources */,
 			);
 			buildRules = (
 			);
@@ -828,12 +835,21 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		9E91AC4BC26EE09C6A0E283F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89D3DDE945AAC543F9A3953A /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		ADCB361B0F969BD2DB61D434 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				FD3C404C13068DA14A2573C9 /* Assets.xcassets in Resources */,
 				6A0CCCA319F46DD7A64C8CB7 /* Localizable.xcstrings in Resources */,
+				6B1121AA60423F86AD6031A5 /* PrivacyInfo.xcprivacy in Resources */,
 				DBC3847121605A2272887E4D /* Secrets.xcconfig.example in Resources */,
 				0D5511BAC6EA2C212CE1484A /* breeds.json in Resources */,
 			);
