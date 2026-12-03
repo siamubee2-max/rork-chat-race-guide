@@ -136,3 +136,38 @@ No seeded content: an empty feed shows an honest empty state.
 nom actuel en ligne est « Purrly: Cat Breed Identifier ». Un `fastlane deliver`
 renommerait l'app — soit c'est intentionnel pour la 1.0.4 (à confirmer), soit
 corriger `name.txt` avant upload.
+
+
+## Journal d'exécution — soumission 1.0.4 (2026-12-03)
+
+**État final : soumise en App Review — « Waiting For Review »** (soumission
+`bbf75033-c40c-434c-9651-aad74532ed5a`, build 41, 3 déc. 2026 20:22).
+
+Étapes exécutées (via `ascelerate` + API ASC) :
+1. PR #14 mergée sur `main` (squash `e5515b0`).
+2. Archive Release **1.0.4 (build 41)** — validation altool OK (seul
+   avertissement : SDK 27 requis à partir d'avril 2027).
+3. Upload altool → **UPLOAD SUCCEEDED** (delivery `e9605a8e`) → build traité
+   **VALID** en ~2,5 min.
+4. Build 41 rattaché à la version 1.0.4 ; What's New importé (en-US, fr-FR
+   depuis `fastlane/metadata/*/release_notes.txt`) ; App Review notes
+   réécrites (API) avec compte démo vérifié (`review@purrly.app` — existe,
+   confirmé, non banni dans `auth.users`).
+5. Préflight : **19/19**.
+
+**Piège corrigé — age rating (le vrai blocage de soumission) :** la version
+1.0.4 refusait toute soumission avec « This resource cannot be reviewed ».
+Cause : le nouvel attribut **obligatoire** `socialMedia` de la déclaration
+d'âge (questionnaire 2025) était `null`. Corrigé à `false` (l'app n'intègre
+aucun réseau social externe — la communauté est in-app). Id de déclaration =
+celui de l'**appInfo** (pas celui de la version) :
+`ascelerate apps app-info age-rating export/import` ou PATCH
+`/v1/ageRatingDeclarations/<appInfo-id>`.
+
+**Reliquat nettoyé :** un brouillon de soumission vide daté de juillet
+(rattaché à la 1.0.3) bloquait les tentatives (« does not have any items ») ;
+il a été réutilisé et complété par l'item 1.0.4 avant la soumission finale.
+
+Reste manuel : TestFlight et test Sandbox IAP sur appareil (hors portée de
+l'automatisation), et surveillance de l'App Review (`ascelerate apps review
+status app.rork.chat-race-guide`).
