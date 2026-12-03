@@ -108,8 +108,31 @@ No seeded content: an empty feed shows an honest empty state.
 2. Le modèle disait « données stockées localement » — **partiellement faux**
    (profil + communauté en ligne).
 3. Le modèle visait `store.inferencevision.purrly` / app Expo (EAS build) —
-   la cible est l'app native Swift `app.rork.chat-race-guide` (build Xcode /
-   fastlane). Vérifier le bundle ID enregistré dans App Store Connect avant
-   upload : la fiche ASC doit porter `app.rork.chat-race-guide` (ou aligner
-   `PRODUCT_BUNDLE_IDENTIFIER` sur celui de la fiche — à confirmer par le
-   titulaire du compte).
+   **vérifié le 2026-12-03 sur App Store Connect (API) : faux**. La fiche
+   réelle est `app.rork.chat-race-guide` (voir ci-dessous).
+
+## État App Store Connect vérifié (2026-12-03, via API)
+
+| Champ | Valeur vérifiée |
+|---|---|
+| Nom App Store | **Purrly: Cat Breed Identifier** |
+| Bundle ID | `app.rork.chat-race-guide` (= celui du projet ✓) |
+| SKU | EX1770407455881 |
+| Version brouillon | **1.0.4 — « Prepare For Submission »** (release manuelle) |
+| Versions publiées | 1.0, 1.0.1, 1.0.3 — Ready For Distribution (soumission = **mise à jour**) |
+| Abonnements IAP | Tous **Approved** (groupes `Purrly Premium` / `Premium_Plan` : premium mensuel/annuel, family, pro) |
+
+**Actions effectuées (2026-12-03) :**
+- `MARKETING_VERSION` était à 1.0.1 dans `project.yml` alors que la fiche
+  brouillon ASC est en **1.0.4** — le build n'aurait pas pu être rattaché à la
+  version. Aligné sur 1.0.4.
+- `CURRENT_PROJECT_VERSION` était à **33**, déjà consommé (build 33 uploadé le
+  1 juillet ; le dernier est le **40** du 11 juillet). L'upload aurait été
+  refusé (« bundle version must be higher »). Aligné sur **41**.
+- Chaîne de builds vérifiée : 31 → 40 (1.0 → 1.0.3), toutes Valid.
+
+**Attention metadata fastlane :** `fastlane/metadata/*/name.txt` porte
+« Purrly — Cat Breed & Care » / « Purrly — Race & Soin du Chat » alors que le
+nom actuel en ligne est « Purrly: Cat Breed Identifier ». Un `fastlane deliver`
+renommerait l'app — soit c'est intentionnel pour la 1.0.4 (à confirmer), soit
+corriger `name.txt` avant upload.
