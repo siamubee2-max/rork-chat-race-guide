@@ -8,6 +8,7 @@
 //   4. masked errors
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { validateImagePayload, checkBodySize } from "../_shared/validation.ts";
 
 const FREE_DAILY = 10;
 const PRO_DAILY = 100;
@@ -56,6 +57,20 @@ Deno.serve(async (req: Request) => {
   const userId = userData?.user?.id;
   if (userErr || !userId) return json({ error: "Unauthorized" }, 401);
 
+  // --- Validate input FIRST (red-team M1 : un corps invalide / un base64
+  //     cassé ne doit jamais brûler un crédit ; M2 : corps limité avant parsing) ---
+  const bodyTooLarge = checkBodySize(req, 10 * 1024 * 1024);
+  if (bodyTooLarge) return json({ error: bodyTooLarge.error }, bodyTooLarge.status);
+  let parsed: unknown;
+  try {
+    parsed = await req.json();
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+  const validated = validateImagePayload(parsed);
+  if (!validated.ok) return json({ error: validated.error }, validated.status);
+  const imageBase64 = validated.imageBase64!;
+
   // --- Tier-aware per-user daily quota (atomic) ---
   const { data: profile } = await admin
     .from("profiles").select("subscription_tier, subscription_expiry").eq("id", userId).single();
@@ -70,21 +85,6 @@ Deno.serve(async (req: Request) => {
   );
   if (quotaErr) return json({ error: "Quota check failed." }, 500);
   if (allowed !== true) return json({ error: `Limite quotidienne atteinte (${limit}/jour).` }, 429);
-
-  // --- Validate input ---
-  let imageBase64: string;
-  try {
-    const parsed = await req.json();
-    imageBase64 = parsed?.imageBase64;
-  } catch {
-    return json({ error: "Invalid JSON body" }, 400);
-  }
-  if (typeof imageBase64 !== "string" || imageBase64.length === 0) {
-    return json({ error: "imageBase64 is required" }, 400);
-  }
-  if (imageBase64.length > MAX_IMAGE_BASE64) {
-    return json({ error: "Image payload too large." }, 413);
-  }
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {

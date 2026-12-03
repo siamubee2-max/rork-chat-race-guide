@@ -12,6 +12,9 @@ languages([
 
 # Cible de test UI dédiée aux captures.
 scheme("Purrly")
+# Les hooks -uiTesting (état Pro déterministe, stub réseau) n'existent qu'en
+# DEBUG (red-team M5) : les captures doivent donc compiler en Debug.
+configuration("Debug")
 only_testing(["PurrlyUITests/PurrlyScreenshots"])
 
 output_directory("./fastlane/screenshots")

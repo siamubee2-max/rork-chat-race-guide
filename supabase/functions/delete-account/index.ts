@@ -36,8 +36,17 @@ Deno.serve(async (req: Request) => {
 
   // Supprime les données applicatives liées (best-effort ; certaines tables
   // cascadent déjà via FK on auth.users).
+  //
+  // Red-team M3 : avant, `ai_daily_usage` n'était jamais supprimé (pas de FK
+  // vers auth.users) et l'UGC (commentaires, messages, likes) restait en base
+  // après la suppression du compte — exigence App Store 5.1.1(v).
   await admin.from("profiles").delete().eq("id", userId);
   await admin.from("kie_daily_usage").delete().eq("user_id", userId);
+  await admin.from("ai_daily_usage").delete().eq("user_id", userId);
+  await admin.from("community_comments").delete().eq("user_id", userId);
+  await admin.from("community_messages").delete().eq("sender_id", userId);
+  await admin.from("community_post_likes").delete().eq("user_id", userId);
+  await admin.from("content_reports").delete().eq("reporter_id", userId);
 
   // Supprime le compte d'authentification (action irréversible).
   const { error: delErr } = await admin.auth.admin.deleteUser(userId);

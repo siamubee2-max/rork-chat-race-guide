@@ -180,7 +180,7 @@ struct AssistantChatView: View {
 
         Task {
             do {
-                let token = KeychainStore.read(.accessToken)
+                let token = await environment.auth.validAccessToken()
                 let system = buildSystemPrompt()
                 let reply = try await environment.aiChat.send(
                     messages: messages,
@@ -196,7 +196,6 @@ struct AssistantChatView: View {
                     )
                 )
                 AssistantChatView.saveHistory(messages)
-                environment.limits.recordAIMessage()  // met à jour le compteur "messages restants"
             } catch {
                 errorText = error.localizedDescription
                 messages.append(

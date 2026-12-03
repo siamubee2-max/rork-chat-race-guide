@@ -16,6 +16,15 @@ struct UserProfile: Identifiable, Equatable {
     var name: String
     var subscriptionTier: SubscriptionTier
     var subscriptionExpiry: Date?
+
+    /// Premium actif = palier payant ET expiration valide dans le futur.
+    /// Miroir exact de la règle serveur (edge functions : `rank >= 1 &&
+    /// expiry > now`, sans expiration = refusé). Red-team M6 : l'UI ignorait
+    /// `subscriptionExpiry` et affichait premium après expiration.
+    var isPremiumActive: Bool {
+        guard subscriptionTier.isPremium, let expiry = subscriptionExpiry else { return false }
+        return expiry > Date()
+    }
 }
 
 struct CommunityPost: Identifiable, Hashable {
@@ -25,6 +34,10 @@ struct CommunityPost: Identifiable, Hashable {
     let createdAt: Date
     var likes: Int
     var isLiked: Bool
+    /// Identifiant serveur de l'auteur (nil pour le contenu d'exemple/ancien).
+    var authorId: String? = nil
+
+    var author: ContentAuthor { ContentAuthor(id: authorId, name: authorName) }
 }
 
 struct CommunityEvent: Codable, Identifiable, Hashable {
@@ -48,6 +61,9 @@ struct CommunityComment: Identifiable, Hashable {
     let authorName: String
     let text: String
     let createdAt: Date
+    var authorId: String? = nil
+
+    var author: ContentAuthor { ContentAuthor(id: authorId, name: authorName) }
 }
 
 struct DirectMessage: Codable, Identifiable, Hashable {

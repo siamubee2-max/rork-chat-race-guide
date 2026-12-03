@@ -10,6 +10,7 @@
 // Deployed with verify_jwt=false (webhooks carry no Supabase user JWT).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { isUuid, constantTimeEqual, eventIsNewer } from "../_shared/validation.ts";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -18,13 +19,9 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-// Constant-time string comparison to avoid timing attacks on the shared secret.
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
+// Comparaison à temps constant sans fuite de longueur (implémentation
+// hachée dans _shared/validation.ts — l'ancien safeEqual renvoyait tôt
+// quand les longueurs différaient).
 
 // Map a RevenueCat product_id to a Purrly tier (product IDs embed the tier name).
 function tierFromProduct(productId: string | undefined): string {
@@ -46,7 +43,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const authHeader = req.headers.get("Authorization") ?? "";
-  if (!safeEqual(authHeader, authKey)) {
+  if (!(await constantTimeEqual(authHeader, authKey))) {
     return json({ error: "Unauthorized" }, 401);
   }
 
@@ -63,6 +60,20 @@ Deno.serve(async (req: Request) => {
 
   const appUserId: string = event.app_user_id;
   const type: string = event.type;
+
+  // M4 : identifiants non-UUID ($RCAnonymousID:…) → 22P02 côté Postgres →
+  // HTTP 500 → RevenueCat rejoue indéfiniment. On ignore proprement.
+  if (!isUuid(appUserId)) {
+    console.log(JSON.stringify({ service: "revenuecat", msg: "ignored non-uuid app_user_id", type }));
+    return json({ received: true, ignored: true }, 200);
+  }
+
+  // M4 : garde d'ordre temporel — un RENEWAL livré en retard ne doit pas
+  // réactiver un abonnement déjà expiré par un événement plus récent.
+  const eventMs: number | undefined =
+    typeof event.event_timestamp_ms === "number" ? event.event_timestamp_ms
+    : typeof event.purchased_at_ms === "number" ? event.purchased_at_ms
+    : undefined;
 
   // Compute the new subscription state from the event.
   let tier: string;
@@ -98,9 +109,25 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // Dernier événement traité pour cet utilisateur (stocké dans
+  // last_revenuecat_event_ms) — refuse les événements plus anciens.
+  const { data: prof } = await admin
+    .from("profiles").select("last_revenuecat_event_ms").eq("id", appUserId).single();
+  const lastMs = prof?.last_revenuecat_event_ms ?? 0;
+  if (!eventIsNewer(lastMs, eventMs)) {
+    console.log(JSON.stringify({
+      service: "revenuecat", msg: "ignored stale event", type, app_user_id: appUserId, eventMs, lastMs,
+    }));
+    return json({ received: true, ignored: true, stale: true }, 200);
+  }
+
   const { error: updateError } = await admin
     .from("profiles")
-    .update({ subscription_tier: tier, subscription_expiry: expiry })
+    .update({
+      subscription_tier: tier,
+      subscription_expiry: expiry,
+      last_revenuecat_event_ms: eventMs ?? lastMs,
+    })
     .eq("id", appUserId);
 
   if (updateError) {

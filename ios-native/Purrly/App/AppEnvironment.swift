@@ -10,7 +10,9 @@ final class AppEnvironment {
     let cats = CatPersistence()
     let community = CommunityStore()
     let moderation = ModerationStore()
-    let aiChat = AIChatService()
+    /// Pile IA avec comptage centralisé (M7) : chaque envoi réussi, quel que
+    /// soit l'écran, consomme un message du quota UI.
+    var aiChat: AISending { CountingAISender(inner: AIChatService(), counter: limits) }
     let limits = UsageLimits()
     let emergency = EmergencyStore()
     let discussions = DiscussionsStore()
@@ -28,7 +30,7 @@ final class AppEnvironment {
     func bootstrap() async {
         breeds.loadIfNeeded()
         cats.load()
-        community.loadSampleIfNeeded()
+        community.loadIfNeeded()
 
         // Toute mise à jour d'entitlement RevenueCat (achat, expiration,
         // renouvellement, autre appareil) réaligne le flag UI `limits.isPremium`.
@@ -39,6 +41,8 @@ final class AppEnvironment {
         // Mode tests UI : état connecté déterministe, pas d'auth réseau,
         // store de chats vide pour que chaque run reparte propre.
         // RevenueCat ne démarre pas (pas de clé en test) → mode dégradé.
+        // DEBUG uniquement (red-team M5) : en Release, `-uiTesting` est ignoré.
+        #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
             hasSelectedLanguage = true
             cats.save([])
@@ -51,6 +55,7 @@ final class AppEnvironment {
             updateWidgetSnapshot()
             return
         }
+        #endif
 
         // Configure RevenueCat en anonyme dès le lancement.
         subscriptions.start()
@@ -62,6 +67,9 @@ final class AppEnvironment {
             await subscriptions.identify(userID: userID)
         }
 
+        // Renvoie les signalements restés en file d'attente (échec réseau antérieur).
+        await moderation.flushPendingReports()
+
         syncEntitlements()
         updateWidgetSnapshot()
     }
@@ -71,7 +79,8 @@ final class AppEnvironment {
     /// (déverrouillage immédiat après achat, avant que le webhook ne mette à jour Supabase).
     /// À appeler après bootstrap et après une connexion/inscription.
     func syncEntitlements() {
-        let serverPremium = (auth.currentUser?.subscriptionTier ?? .free) != .free
+        // M6 : respecte l'expiration (miroir du gate serveur), pas seulement le palier.
+        let serverPremium = auth.currentUser?.isPremiumActive ?? false
         limits.isPremium = serverPremium || subscriptions.isPremium
     }
 
@@ -82,6 +91,8 @@ final class AppEnvironment {
             await subscriptions.identify(userID: userID)
         }
         syncEntitlements()
+        // Une session vient d'exister : les signalements en attente peuvent partir.
+        await moderation.flushPendingReports()
     }
 
     /// À appeler après déconnexion : repasse RevenueCat en anonyme puis réaligne.

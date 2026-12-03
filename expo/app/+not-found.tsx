@@ -11,7 +11,7 @@ export default function NotFoundScreen() {
       </Text>
 
       <Link href="/" style={styles.link} testID="notFoundGoHome">
-        <Text style={styles.linkText}>Retour à l'accueil</Text>
+        <Text style={styles.linkText}>Retour à l’accueil</Text>
       </Link>
     </View>
   );

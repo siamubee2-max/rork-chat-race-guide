@@ -1,7 +1,36 @@
 import Foundation
 
+/// Frontière d'envoi IA (injectable pour les tests).
+protocol AISending: Sendable {
+    func send(messages: [ChatMessage], systemPrompt: String,
+              accessToken: String?) async throws -> String
+}
+
+/// Compteur de messages IA (injectable pour les tests).
+protocol AIMessageCounting: Sendable {
+    func recordAIMessage() async
+}
+
+/// Décorateur qui compte chaque envoi IA réussi — **quel que soit l'écran**
+/// appelant (chat, insights, comportement, photo). Red-team M7 : le comptage
+/// n'était fait que dans AssistantChatView alors que les 4 écrans puisent dans
+/// le même quota serveur de 15/jour ; le « X messages restants » était faux.
+struct CountingAISender: AISending {
+    let inner: any AISending
+    let counter: any AIMessageCounting
+
+    func send(messages: [ChatMessage], systemPrompt: String,
+              accessToken: String?) async throws -> String {
+        let reply = try await inner.send(messages: messages,
+                                         systemPrompt: systemPrompt,
+                                         accessToken: accessToken)
+        await counter.recordAIMessage()
+        return reply
+    }
+}
+
 /// Client API tRPC simplifié pour `ai.chat` (backend Expo).
-struct AIChatService {
+struct AIChatService: AISending {
     struct ChatRequest: Encodable {
         let messages: [ChatPayload]
         let systemPrompt: String?

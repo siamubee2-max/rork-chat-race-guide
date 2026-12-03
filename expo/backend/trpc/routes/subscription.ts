@@ -44,7 +44,11 @@ export const subscriptionRouter = createTRPCRouter({
     // Fetch user's profile with subscription data
     const { data: profile, error } = await ctx.supabase
       .from("profiles")
-      .select("subscription_tier, subscription_expiry, subscription_platform, subscription_entitlements")
+      // Red-team 2026-12-02 : `subscription_platform`/`subscription_entitlements`
+      // n'existent pas dans `profiles` — cette sélection renvoyait 500 à chaque
+      // appel. Colonnes réelles : id, email, name, subscription_tier,
+      // subscription_expiry, created_at, last_revenuecat_event_ms.
+      .select("subscription_tier, subscription_expiry")
       .eq("id", ctx.user.id)
       .single();
 
@@ -79,8 +83,8 @@ export const subscriptionRouter = createTRPCRouter({
       isActive,
       expiryDate: profile.subscription_expiry,
       daysRemaining,
-      platform: profile.subscription_platform as "ios" | "android" | "web" | null,
-      entitlements: profile.subscription_entitlements || [],
+      platform: null, // colonne inexistante en base — voir note ci-dessus
+      entitlements: [],
     };
   }),
 
@@ -157,7 +161,9 @@ export const subscriptionRouter = createTRPCRouter({
   entitlements: protectedProcedure.query(async ({ ctx }) => {
     const { data: profile, error } = await ctx.supabase
       .from("profiles")
-      .select("subscription_tier, subscription_entitlements, subscription_expiry")
+      // `subscription_entitlements` n'existe pas dans `profiles` (red-team
+      // 2026-12-02) — cette sélection renvoyait 500 à chaque appel.
+      .select("subscription_tier, subscription_expiry")
       .eq("id", ctx.user.id)
       .single();
 
@@ -182,7 +188,7 @@ export const subscriptionRouter = createTRPCRouter({
 
     // Return entitlements only if subscription is active
     return {
-      entitlements: isActive ? (profile.subscription_entitlements || []) : [],
+      entitlements: [], // colonne inexistante en base — voir note ci-dessus
       tier: profile.subscription_tier as SubscriptionTier,
       isActive,
     };

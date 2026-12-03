@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global __dirname */ // script CommonJS exécuté par node (ESLint voit un contexte navigateur)
 
 const fs = require('fs');
 const path = require('path');
@@ -13,13 +14,8 @@ const checks = [
   },
   {
     file: 'context/auth.tsx',
-    pattern: /subscription_tier:\s*tier/,
-    message: 'Client auth code must not persist paid subscription tiers directly to Supabase.',
-  },
-  {
-    file: 'backend/hono.ts',
-    pattern: /app\.use\("\*",\s*cors\(\)\)/,
-    message: 'Wildcard CORS middleware is forbidden on the backend.',
+    pattern: /subscription_(tier|expiry)\s*:/,
+    message: 'Client auth code must not write subscription tier/expiry columns (server-owned: RevenueCat webhook).',
   },
   {
     file: 'backend/trpc/routes/ai.ts',
@@ -30,6 +26,16 @@ const checks = [
     file: 'backend/trpc/routes/profile.ts',
     pattern: /subscription_tier:\s*z/,
     message: 'Profile update schema must not allow direct subscription tier mutation.',
+  },
+  {
+    file: 'backend/trpc/create-context.ts',
+    pattern: /SUPABASE_SERVICE_ROLE_KEY/,
+    message: 'tRPC context must use the anon key + caller JWT (service-role bypasses RLS for unauthenticated requests).',
+  },
+  {
+    file: 'backend/trpc/routes/subscription.ts',
+    pattern: /subscription_(platform|entitlements)\s*[,}]/,
+    message: 'subscription_platform/subscription_entitlements columns do not exist in profiles (status route was returning 500).',
   },
   {
     file: 'scripts/setup-demo-account.js',

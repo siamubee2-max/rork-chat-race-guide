@@ -21,13 +21,20 @@ if (Platform.OS !== "web") {
   }
 }
 
+// Hook de repli toujours appelé dans le même ordre (rules-of-hooks) :
+// le hook réel est choisi UNE fois au chargement du module, jamais par rendu.
+const useNoopCameraPermissions = (): readonly [null, () => void, () => void] =>
+  [null, () => {}, () => {}] as const;
+const useCameraPermissionsStable: (typeof useCameraPermissions | typeof useNoopCameraPermissions) =
+  useCameraPermissions ?? useNoopCameraPermissions;
+
 function WebFallback() {
   const router = useRouter();
   return (
     <View style={styles.webFallback}>
       <Text style={styles.webFallbackTitle}>Caméra non disponible</Text>
       <Text style={styles.webFallbackText}>
-        La caméra en direct n'est pas disponible sur le web. Utilisez "Prendre une photo" depuis l'écran d'accueil.
+        La caméra en direct n’est pas disponible sur le web. Utilisez « Prendre une photo » depuis l’écran d’accueil.
       </Text>
       <Pressable
         onPress={() => router.back()}
@@ -48,7 +55,7 @@ function PermissionRequest({ onRequest }: { onRequest: () => void }) {
     <View style={styles.permissionContainer}>
       <Text style={styles.permissionTitle}>Accès caméra requis</Text>
       <Text style={styles.permissionText}>
-        Pour scanner votre chat en direct, nous avons besoin d'accéder à votre caméra.
+        Pour scanner votre chat en direct, nous avons besoin d’accéder à votre caméra.
       </Text>
       <Pressable
         onPress={onRequest}
@@ -81,8 +88,7 @@ export default function CameraScreen() {
   const [flash, setFlash] = useState(false);
   const [isTaking, setIsTaking] = useState(false);
 
-  const permission = useCameraPermissions ? useCameraPermissions() : [null, () => {}, () => {}];
-  const [permissionResponse, requestPermission] = permission;
+  const [permissionResponse, requestPermission] = useCameraPermissionsStable();
 
   const toggleFacing = useCallback(() => {
     setFacing((prev) => (prev === "back" ? "front" : "back"));
