@@ -14,12 +14,12 @@ Labels: **CONFIRMED** = read in code, mechanism is unambiguous. **PLAUSIBLE** = 
 
 ## Critical
 
-### C1 — Access token is never refreshed: AI features die ~1 h after sign-in — CONFIRMED
+### C1 — Access token is never refreshed: AI features die ~1 h after sign-in — FIXED (2026-11-29)
 - `AuthService.swift:92` writes the token to the Keychain **only inside `signIn`**. `KeychainStore.Key.refreshToken` exists but is never written. No `authStateChanges` listener exists anywhere (`grep` empty).
 - `bootstrap()` (`AuthService.swift:55-70`) refreshes the SDK's *own* session but never rewrites the Keychain entry.
 - Every network call reads the raw Keychain value: `ScanResultView:204`, `PhotoAnalyzerView:126`, `AssistantChatView:183`, `InsightsView:118`, `BehaviorView:130`, `CatPhotoBoothView:338`, `AuthService.deleteAccount:145`.
 - Effect: once the JWT expires (Supabase default TTL 3600 s — **assumption**, check project setting) every call gets 401 → UI says "Connectez-vous…" while the user is still "logged in"; **account deletion fails** (App Store 5.1.1(v)). App Review passed because its session is short.
-- Fix direction: stop copying tokens; call `try await client.auth.session` (auto-refreshes) at each call site, or persist on `authStateChanges`.
+> **Fix (TDD, red→green observed):** `AuthService.resolveToken(sdkToken:keychainToken:)` — le jeton envoyé aux Edge Functions vient prioritairement de la session SDK (`client.auth.session`, rafraîchie automatiquement), la copie Keychain n'est qu'un repli ; le Keychain est resynchronisé quand il diffère. `AuthTokenResolverTests` (4) rouges avant, verts après. Appelants (`ScanResultView`, `PhotoAnalyzerView`, `AssistantChatView`, `InsightsView`, `BehaviorView`, `CatPhotoBoothView`, `deleteAccount`) passent par cette résolution — plus de jeton figé à ~1 h. **Le texte « CONFIRMED » de cette section était périmé ; corrigé le 2026-12-03.**
 
 ### C2 — Subscription self-grant depends on DB column privileges nobody has proven — PLAUSIBLE (critical if open)
 - Server gates (`ai-chat`, `breed-scan`, `kie-generate`) trust `profiles.subscription_tier/expiry`.
@@ -95,7 +95,7 @@ Labels: **CONFIRMED** = read in code, mechanism is unambiguous. **PLAUSIBLE** = 
 Le mécanisme `EXPO_PUBLIC_VIP_EMAILS` (acté comme vulnérabilité dans C2 : liste inlinée dans le bundle, inscription sans confirmation d'email → auto-grant lifetime pro) est **supprimé** : `auth.tsx` n'écrit plus jamais `subscription_tier`/`subscription_expiry` (les privilèges colonnes C2 refusaient déjà ces écritures — l'upsert d'inscription incluant ces colonnes échouait même en entier, laissant le profil au trigger `handle_new_user()`). Le palier d'abonnement est désormais exclusivement serveur (webhook RevenueCat → edge function). `security-check.js` renforcé : toute écriture `subscription_(tier|expiry):` dans `context/auth.tsx` casse maintenant le contrôle (test négatif vérifié).
 
 ## Proposed Act order (needs your go-ahead — see notes)
-1. **C1** token refresh (Swift) — biggest user-facing bug.
+1. ~~**C1** token refresh (Swift)~~ — DONE 2026-11-29 (resolveToken + tests).
 2. ~~**Verify C2/C3 read-only** on the live project~~ — DONE 2026-12-02: C3 verified live, 4 migrations applied. Remaining follow-up: remove client-side tier writes in Expo (`EXPO_PUBLIC_VIP_EMAILS` grants pro at signup).
 3. **H1–H5** honest UGC: real report pipeline (table + edge function/email), id-based blocking, remove sample fallback, drop fake DMs or implement them, idempotent likes (table keyed `(post_id,user_id)`).
 4. ~~**M1–M2** edge functions~~ — DONE 2026-11-29 (validate-then-count, role allow-list, size caps).
