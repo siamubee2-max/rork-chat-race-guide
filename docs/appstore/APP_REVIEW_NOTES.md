@@ -276,3 +276,31 @@ rencontres » (échéance 15 janv. 2027) et risquerait de perturber la
 vérification en cours. La déclaration reste donc inchangée pour cette
 soumission ; à reprendre avec la 1.0.5 (UGC et messagerie sont factuellement
 `true` puisque l'app a une communauté modérée).
+
+## Vérification iPad (6 déc. 2026) — l'appareil exact du refus
+
+Apple a testé sur **iPad Air 11-inch (M3)** : un simulateur de ce modèle exact a
+été créé (`Purrly-iPad-Air-M3`) et le test de connexion live y a été rejoué.
+
+**Deux bugs trouvés et corrigés (absents du build 43, à embarquer en 1.0.5) :**
+
+1. **Zone de tap trop petite sur l'écran de langue** (premier écran de l'app).
+   La rangée mesurait 26,5 pt de haut et la zone cliquable se limitait au texte :
+   sur iPad, le tap au centre de la rangée tombait à côté et l'app restait
+   bloquée sur « Choisissez votre langue ». Corrigé avec
+   `.contentShape(.rect)` + `minHeight: 56`.
+2. **Interface mélangée FR/EN.** Après le choix de « English », l'écran restait
+   partiellement en français : « Mot de passe oublié ? » était en dur, et tout
+   l'écran des règles de la communauté (premier écran après connexion) aussi.
+   Ces 11 chaînes ont maintenant des traductions fr/en/es/de.
+
+Bilan des tests après correction :
+- `LoginSmokeUITest` sur **iPhone 17 Pro** ✅ et sur **iPad Air 11-inch (M3)** ✅
+  (langue → connexion → prompt « Enregistrer le mot de passe » → règles de la
+  communauté → app principale).
+- `PurrlyTests` 54/54 ✅, `PurrlyUITests` 14/14 ✅.
+
+**Non resoumis volontairement :** le build 43 est déjà en vérification et corrige
+la cause du refus 2.1(a) ; ces correctifs de finition (tap + localisation) ne
+justifient pas de retirer la version du processus de vérification. Ils partent
+en 1.0.5 avec la déclaration d'âge corrigée (UGC + messagerie).

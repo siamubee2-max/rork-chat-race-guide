@@ -13,10 +13,10 @@ struct CommunityRulesGate: View {
     private var moderation: ModerationStore { environment.moderation }
 
     private let rules: [(symbol: String, text: String)] = [
-        ("hand.raised.fill", "Tolérance zéro pour les contenus offensants, haineux ou illégaux, et pour les comportements abusifs."),
-        ("flag.fill", "Vous pouvez signaler tout contenu inapproprié. Il est masqué immédiatement et traité sous 24 h."),
-        ("person.fill.xmark", "Vous pouvez bloquer tout utilisateur : son contenu disparaît instantanément de votre fil."),
-        ("checkmark.seal.fill", "Les comptes publiant du contenu offensant sont retirés de la communauté.")
+        ("hand.raised.fill", String(localized: "community.rules.rule1")),
+        ("flag.fill", String(localized: "community.rules.rule2")),
+        ("person.fill.xmark", String(localized: "community.rules.rule3")),
+        ("checkmark.seal.fill", String(localized: "community.rules.rule4"))
     ]
 
     var body: some View {
@@ -26,10 +26,10 @@ struct CommunityRulesGate: View {
                     Image(systemName: "person.3.fill")
                         .font(.system(size: 44))
                         .foregroundStyle(AppTheme.primary)
-                    Text("Règles de la communauté Purrly")
+                    Text("community.rules.title")
                         .font(.title2.weight(.bold))
                         .foregroundStyle(AppTheme.ivory)
-                    Text("Avant de continuer, merci d'accepter nos règles. Elles protègent tous les membres.")
+                    Text("community.rules.subtitle")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.textSecondary)
                 }
@@ -51,8 +51,8 @@ struct CommunityRulesGate: View {
                 }
 
                 HStack(spacing: 16) {
-                    Button("Conditions d'utilisation") { showTerms = true }
-                    Button("Confidentialité") { showPrivacy = true }
+                    Button("community.rules.terms") { showTerms = true }
+                    Button("community.rules.privacy") { showPrivacy = true }
                 }
                 .font(.caption.weight(.semibold))
                 .tint(AppTheme.primary)
@@ -60,12 +60,12 @@ struct CommunityRulesGate: View {
                 Button {
                     moderation.acceptTerms()
                 } label: {
-                    Text("J'accepte les règles")
+                    Text("community.rules.accept")
                 }
                 .buttonStyle(GlassPrimaryButtonStyle())
                 .accessibilityIdentifier("moderation.acceptTerms")
 
-                Text("En continuant, vous acceptez les Conditions d'utilisation (EULA) et confirmez n'avoir aucune tolérance pour les contenus offensants.")
+                Text("community.rules.footnote")
                     .font(.caption2)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)

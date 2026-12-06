@@ -9099,6 +9099,314 @@
           }
         }
       }
+    },
+    "auth.forgotPassword": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe oublié ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgot password?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Olvidaste tu contraseña?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort vergessen?"
+          }
+        }
+      }
+    },
+    "community.rules.title": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règles de la communauté Purrly"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purrly Community Rules"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normas de la comunidad Purrly"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purrly-Community-Regeln"
+          }
+        }
+      }
+    },
+    "community.rules.subtitle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de continuer, merci d'accepter nos règles. Elles protègent tous les membres."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before continuing, please accept our rules. They protect every member."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes de continuar, acepta nuestras normas. Protegen a todos los miembros."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte akzeptiere vor dem Fortfahren unsere Regeln. Sie schützen alle Mitglieder."
+          }
+        }
+      }
+    },
+    "community.rules.rule1": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolérance zéro pour les contenus offensants, haineux ou illégaux, et pour les comportements abusifs."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zero tolerance for offensive, hateful or illegal content, and for abusive behaviour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tolerancia cero con los contenidos ofensivos, de odio o ilegales y con los comportamientos abusivos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Null-Toleranz gegenüber beleidigenden, hasserfüllten oder illegalen Inhalten und missbräuchlichem Verhalten."
+          }
+        }
+      }
+    },
+    "community.rules.rule2": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez signaler tout contenu inapproprié. Il est masqué immédiatement et traité sous 24 h."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can report any inappropriate content. It is hidden immediately and handled within 24 hours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes denunciar cualquier contenido inapropiado. Se oculta de inmediato y se trata en 24 horas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst unangemessene Inhalte melden. Sie werden sofort ausgeblendet und innerhalb von 24 Stunden bearbeitet."
+          }
+        }
+      }
+    },
+    "community.rules.rule3": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez bloquer tout utilisateur : son contenu disparaît instantanément de votre fil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can block any user: their content disappears from your feed instantly."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes bloquear a cualquier usuario: su contenido desaparece al instante de tu feed."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst jeden Nutzer blockieren: seine Inhalte verschwinden sofort aus deinem Feed."
+          }
+        }
+      }
+    },
+    "community.rules.rule4": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les comptes publiant du contenu offensant sont retirés de la communauté."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts posting offensive content are removed from the community."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cuentas que publican contenido ofensivo son expulsadas de la comunidad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konten, die beleidigende Inhalte veröffentlichen, werden aus der Community entfernt."
+          }
+        }
+      }
+    },
+    "community.rules.terms": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d'utilisation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiciones de uso"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
+          }
+        }
+      }
+    },
+    "community.rules.privacy": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
+          }
+        }
+      }
+    },
+    "community.rules.accept": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'accepte les règles"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I accept the rules"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acepto las normas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich akzeptiere die Regeln"
+          }
+        }
+      }
+    },
+    "community.rules.footnote": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En continuant, vous acceptez les Conditions d'utilisation (EULA) et confirmez n'avoir aucune tolérance pour les contenus offensants."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By continuing you accept the Terms of Use (EULA) and confirm zero tolerance for offensive content."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al continuar aceptas las Condiciones de uso (EULA) y confirmas tolerancia cero con los contenidos ofensivos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Fortfahren akzeptierst du die Nutzungsbedingungen (EULA) und bestätigst Null-Toleranz gegenüber beleidigenden Inhalten."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

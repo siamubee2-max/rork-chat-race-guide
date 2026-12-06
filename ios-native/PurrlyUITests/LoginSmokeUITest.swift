@@ -66,14 +66,28 @@ final class LoginSmokeUITest: XCTestCase {
         secure.tap()
         secure.typeText(demoPassword)
 
-        let signIn = app.buttons["Se connecter"].firstMatch
+        // Identifiant stable : après le choix de la langue l'interface bascule
+        // dans la langue choisie, donc le libellé du bouton change.
+        let signIn = app.buttons["auth.login.button"].firstMatch
         XCTAssertTrue(signIn.waitForExistence(timeout: 5), "Bouton de connexion attendu")
         signIn.tap()
 
-        // 5. La barre d'onglets n'apparaît qu'une fois authentifié.
-        let tabBar = app.tabBars.firstMatch
-        XCTAssertTrue(tabBar.waitForExistence(timeout: 40),
-                      "La connexion doit réussir et mener à l'app principale (5 onglets)")
+        // 5. Après connexion, iOS peut proposer d'enregistrer le mot de passe et
+        //    l'app affiche les règles de la communauté (UGC) par-dessus l'app
+        //    principale : on traverse ces deux écrans comme le ferait un testeur.
+        let laterButton = app.buttons["Plus tard"]
+        if laterButton.waitForExistence(timeout: 6) { laterButton.tap() }
+
+        let acceptRules = app.buttons["moderation.acceptTerms"]
+        if acceptRules.waitForExistence(timeout: 8) { acceptRules.tap() }
+
+        // 6. L'app principale n'apparaît qu'une fois authentifié. On vise
+        //    `mainTabView` et non `tabBars` : sur iPad, SwiftUI rend la barre
+        //    d'onglets en haut de l'écran et XCUITest ne l'expose pas comme
+        //    `TabBar` (le test doit passer sur iPhone comme sur iPad).
+        let mainApp = app.otherElements["mainTabView"].firstMatch
+        XCTAssertTrue(mainApp.waitForExistence(timeout: 40),
+                      "La connexion doit réussir et mener à l'app principale")
 
         // 6. Aucune erreur de connexion ne doit rester affichée.
         let errors = app.staticTexts.matching(

@@ -75,6 +75,7 @@ struct LoginView: View {
                 }
             }
             .buttonStyle(GlassPrimaryButtonStyle())
+            .accessibilityIdentifier("auth.login.button")
             // Disable only while a sign-in is in flight. Validate the fields when
             // tapped instead of disabling the button — App Review rejected an
             // earlier build with "app did not respond when we tapped on Sign In"
@@ -89,7 +90,7 @@ struct LoginView: View {
             .foregroundStyle(AppTheme.primaryLight)
             .frame(minHeight: AppTheme.minTouch)
 
-            Button("Mot de passe oublié ?") { showForgotPassword = true }
+            Button(String(localized: "auth.forgotPassword")) { showForgotPassword = true }
                 .font(.caption)
                 .foregroundStyle(AppTheme.textMuted)
 

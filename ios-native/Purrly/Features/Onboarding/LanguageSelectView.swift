@@ -33,18 +33,24 @@ struct LanguageSelectView: View {
                                 Button {
                                     select(lang.code)
                                 } label: {
-                                    HStack {
+                                    // Surface de tap explicite : sans `contentShape`,
+                                    // la zone cliquable se limite au texte et au
+                                    // chevron, et sur iPad (écran plus large) le tap
+                                    // au centre de la rangée tombait à côté.
+                                    HStack(spacing: 12) {
                                         Text(lang.flag)
                                             .font(.title2)
                                         Text(lang.label)
                                             .font(.headline)
                                             .foregroundStyle(AppTheme.ivory)
-                                        Spacer()
+                                        Spacer(minLength: 8)
                                         Image(systemName: "chevron.right")
                                             .foregroundStyle(AppTheme.textMuted)
                                     }
                                     .padding(.horizontal, 16)
-                                    .frame(minHeight: AppTheme.minTouch)
+                                    .padding(.vertical, 12)
+                                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                                    .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)
                                 .glassEffect(.regular.tint(AppTheme.primary.opacity(0.1)).interactive(), in: .rect(cornerRadius: 16))
