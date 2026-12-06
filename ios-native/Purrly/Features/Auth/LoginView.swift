@@ -93,15 +93,11 @@ struct LoginView: View {
                 .font(.caption)
                 .foregroundStyle(AppTheme.textMuted)
 
-            #if DEBUG
-            Button("Compte démo") {
-                email = AppConfiguration.demoEmail
-                password = "Demo1234!"
-                Task { await signIn() }
-            }
-            .font(.caption)
-            .foregroundStyle(AppTheme.textMuted)
-            #endif
+            // Pas de bouton « compte démo » : il existait en DEBUG et remplissait
+            // un mot de passe qui ne correspondait pas à `DEMO_EMAIL`, d'où un
+            // « Invalid login credentials » trompeur. Le couple de démonstration
+            // est vérifié de bout en bout par `PurrlyUITests/LoginSmokeUITest`,
+            // qui saisit les identifiants comme un utilisateur.
         }
     }
 

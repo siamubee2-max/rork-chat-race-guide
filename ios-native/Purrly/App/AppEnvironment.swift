@@ -60,6 +60,15 @@ final class AppEnvironment {
         // Configure RevenueCat en anonyme dès le lancement.
         subscriptions.start()
 
+        // DEBUG uniquement : permet au test de connexion de repartir d'un état
+        // déconnecté (sinon une session Keychain d'un run précédent masque
+        // l'écran de connexion). Ignoré en Release.
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-resetAuth") {
+            await auth.signOut()
+        }
+        #endif
+
         await auth.bootstrap()
 
         // Lie l'achat à l'id Supabase (identité partagée avec Expo + webhook).

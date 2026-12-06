@@ -16,6 +16,18 @@ final class PurrlyUITests: XCTestCase {
         app.launch()
     }
 
+    /// Fait défiler l'écran jusqu'à ce que l'élément soit visible et tapable.
+    /// Nécessaire depuis que le menu « Plus » dépasse la hauteur d'écran : les
+    /// rangées du bas (Photo Booth, Mon album…) ne sont plus dans la fenêtre.
+    @discardableResult
+    private func scrollTo(_ element: XCUIElement, maxSwipes: Int = 6) -> Bool {
+        for _ in 0..<maxSwipes {
+            if element.exists && element.isHittable { return true }
+            app.swipeUp()
+        }
+        return element.exists && element.isHittable
+    }
+
     /// La barre d'onglets apparaît et expose les 5 onglets.
     func testTabBarHasFiveTabs() {
         let tabBar = app.tabBars.firstMatch
@@ -103,7 +115,7 @@ final class PurrlyUITests: XCTestCase {
         tabBar.buttons.element(boundBy: 4).tap() // Plus
 
         let row = app.staticTexts["Analyser une photo"]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(scrollTo(row), "La rangée « Analyser une photo » doit être atteignable")
         row.tap()
 
         // PhotoAnalyzerView a pour titre "Analyser une photo".
@@ -185,7 +197,7 @@ final class PurrlyUITests: XCTestCase {
         tabBar.buttons.element(boundBy: 4).tap() // Plus
 
         let row = app.staticTexts["Photo Booth"]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(scrollTo(row), "La rangée « Photo Booth » doit être atteignable")
         row.tap()
 
         XCTAssertTrue(app.navigationBars["Photo Booth 🐱"].waitForExistence(timeout: 5),
@@ -236,7 +248,9 @@ final class PurrlyUITests: XCTestCase {
         let tabBar = app.tabBars.firstMatch
         XCTAssertTrue(tabBar.waitForExistence(timeout: 10))
         tabBar.buttons.element(boundBy: 4).tap() // Plus
-        app.staticTexts["Photo Booth"].tap()
+        let boothRow = app.staticTexts["Photo Booth"]
+        XCTAssertTrue(scrollTo(boothRow), "La rangée « Photo Booth » doit être atteignable")
+        boothRow.tap()
 
         let kieButton = app.buttons["uiTestKieButton"]
         XCTAssertTrue(kieButton.waitForExistence(timeout: 5))
