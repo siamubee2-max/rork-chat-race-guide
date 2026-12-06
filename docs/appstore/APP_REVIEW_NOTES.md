@@ -171,3 +171,48 @@ il a été réutilisé et complété par l'item 1.0.4 avant la soumission finale
 Reste manuel : TestFlight et test Sandbox IAP sur appareil (hors portée de
 l'automatisation), et surveillance de l'App Review (`ascelerate apps review
 status app.rork.chat-race-guide`).
+
+## Journal d'exécution — refus 2.1(a) et resoumission (2026-12-04 → 2026-12-06)
+
+**Refus Apple (1.0.4 build 41, avis du 4 déc. 2026) :** Guideline 2.1(a),
+« unable to access the app because the app prompted an error when we attempted
+to login ». Appareil iPad Air 11" (M3), iPadOS 27.2.1, Submission
+`bbf75033-c40c-434c-9651-aad74532ed5a`.
+
+**Cause racine :** le build 41 avait été archivé avec les *placeholders* de
+`Secrets.xcconfig.example` (`SUPABASE_URL=your-project`, clé anon factice).
+L'écran de connexion renvoyait donc une erreur réseau à chaque tentative.
+Correctif : `ios-native/Purrly/Resources/Secrets.xcconfig` (gitignoré) porte
+maintenant les vraies valeurs — URL Supabase, clé anon, base des edge
+functions, e-mail démo — et `AppConfiguration` rejette explicitement les
+valeurs vides/`placeholder`.
+
+**Builds :**
+- 42 (4 déc.) — vraie config Supabase, clé RevenueCat encore placeholder →
+  paywall en mode dégradé, non soumis.
+- **43 (6 déc.)** — config complète **+ clé publique RevenueCat**
+  (`appl_…`, 32 car.) : achats réels réactivés. Archive OK, `altool` VERIFY
+  OK, UPLOAD OK (delivery `fc64e49d`), traité VALID, rattaché à la 1.0.4.
+
+**Déblocage de la soumission (le 409 « This resource cannot be reviewed ») :**
+l'item de review de la soumission précédente était en `rejected` /
+`unresolvedIssues`. Il faut d'abord le marquer résolu, sinon ASC refuse toute
+resoumission :
+```
+ascelerate apps review resolve-issues app.rork.chat-race-guide --yes
+ascelerate apps review submit app.rork.chat-race-guide --version 1.0.4
+```
+(à la question « Submit IAPs/subscriptions with the app version? » répondre
+**n** : les 11 abonnements sont déjà `Approved` et n'ont pas de version en
+attente — répondre oui provoque un 409 « has no pending version ».)
+Après `resolve-issues`, la version passe `Prepare For Submission` →
+`Ready For Review`, et la soumission est acceptée.
+
+**Vérifications live du build 43 (clé anon et URL réellement embarquées) :**
+- `review@purrly.app` / `AppReview2026!` → HTTP 200, `subscription_tier=pro`,
+  expiration 2125-01-01.
+- `demo@purrly.app` / `Demo1234!` → HTTP 200.
+- Edge function `ai-chat` → HTTP 200 avec une vraie réponse FR.
+
+**Résultat :** 1.0.4 (build 43) soumise le 6 déc. 2026 18:15,
+état **Waiting For Review**.
