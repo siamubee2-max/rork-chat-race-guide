@@ -213,6 +213,11 @@ Après `resolve-issues`, la version passe `Prepare For Submission` →
   expiration 2125-01-01.
 - `demo@purrly.app` / `Demo1234!` → HTTP 200.
 - Edge function `ai-chat` → HTTP 200 avec une vraie réponse FR.
+- RevenueCat (clé publique du build) → `product_entitlement_mapping` 200 : 11 produits
+  mappés sur l'entitlement `premium` ; offering `default` 200 avec 6 packages
+  (`pro_monthly`, `family_monthly`, `family_yearly`, `premium_monthly`,
+  `premium_yearly`, `pro_yearly`). Le paywall affiche donc de vrais produits —
+  plus de mode dégradé.
 
 **Résultat :** 1.0.4 (build 43) soumise le 6 déc. 2026 18:15,
 état **Waiting For Review**.
