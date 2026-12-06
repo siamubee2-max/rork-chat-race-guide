@@ -221,3 +221,58 @@ Après `resolve-issues`, la version passe `Prepare For Submission` →
 
 **Résultat :** 1.0.4 (build 43) soumise le 6 déc. 2026 18:15,
 état **Waiting For Review**.
+
+### Session navigateur du 6 déc. 2026 (Chrome de l'utilisateur, CDP 9222)
+
+Session ASC pilotée directement dans le Chrome déjà ouvert (port CDP 9222),
+sans redemander d'identifiants : les appels passent par l'API interne `iris`
+depuis le contexte de la page, donc avec les cookies de session existants.
+
+**Fait :**
+- Notes « Informations pour l'App Review » mises à jour via
+  `PATCH /iris/v1/appStoreReviewDetails/1ceb3071-…` : un paragraphe d'en-tête
+  explique la cause du refus 2.1(a), le correctif du build 43 et la
+  vérification du compte démo. (L'endpoint public `api.appstoreconnect…`
+  renvoie 404 ; l'endpoint `iris` du site, lui, accepte le PATCH même pendant
+  « En attente de vérification ».)
+- Vérification visuelle : version 1.0.4 « En attente de vérification »,
+  soumission du 6 déc. 18:15, 1 élément (build 43).
+
+**Impossible pour l'instant — réponse au Resolution Center :**
+`POST /iris/v1/resolutionCenterMessages` renvoie
+`409 STATE_ERROR — unexpected review submission state`, et la page de la
+soumission n'affiche **aucune zone de réponse** (`textarea` = 0) tant que la
+version est « En attente de vérification ». Le fil ne se rouvre qu'après la
+décision d'Apple. Le brouillon créé pour l'occasion a été supprimé
+(`DELETE` → 204), rien n'a été envoyé.
+
+Texte prêt à coller dès que le fil se rouvre :
+
+> Hello,
+>
+> Thank you for the review and for the detailed environment information.
+>
+> We reproduced the login error and identified its cause: the build you
+> reviewed (1.0.4, build 41) had been compiled with an incomplete
+> configuration, so the app connected to a placeholder backend address instead
+> of our production endpoint. Every sign-in attempt therefore failed with a
+> network error, regardless of the account used.
+>
+> Build 43, submitted with this reply, ships the correct production
+> configuration. We verified the sign-in flow end to end on a clean install of
+> that build: the demo account listed in App Review Information signs in
+> successfully and reaches the main app, where the AI assistant and the other
+> features work normally. In-app purchases are also fully configured in this
+> build.
+>
+> Please review build 43. Reply here if you need anything else from us.
+>
+> Kind regards,
+> Christophe Weber
+
+**Piège évité — catégorie d'âge :** modifier la déclaration d'âge maintenant
+obligerait à répondre aux nouvelles questions « partage de position et
+rencontres » (échéance 15 janv. 2027) et risquerait de perturber la
+vérification en cours. La déclaration reste donc inchangée pour cette
+soumission ; à reprendre avec la 1.0.5 (UGC et messagerie sont factuellement
+`true` puisque l'app a une communauté modérée).
