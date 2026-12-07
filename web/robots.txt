@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://purrly.app/sitemap.xml
+Sitemap: https://inferencevision.store/purrly/sitemap.xml

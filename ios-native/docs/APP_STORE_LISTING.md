@@ -60,8 +60,8 @@ l'assistant IA sans limite, plusieurs profils de chats et bien plus.
 • Renouvelé sauf désactivation au moins 24 h avant la fin de la période.
 • Gérez ou résiliez à tout moment dans vos réglages App Store.
 
-Conditions : https://purrly.app/terms
-Confidentialité : https://purrly.app/privacy
+Conditions : https://inferencevision.store/purrly/terms.html
+Confidentialité : https://inferencevision.store/purrly/privacy.html
 
 Téléchargez Purrly et offrez à votre chat l'attention qu'il mérite. 🐾
 ```
@@ -114,7 +114,7 @@ Purrly is free to explore. Premium unlocks unlimited scans, the unlimited AI ass
 multiple cat profiles and more. Auto-renewing subscription billed to your Apple account;
 manage or cancel anytime in App Store settings.
 
-Terms: https://purrly.app/terms · Privacy: https://purrly.app/privacy
+Terms: https://inferencevision.store/purrly/terms.html · Privacy: https://inferencevision.store/purrly/privacy.html
 ```
 
 ---

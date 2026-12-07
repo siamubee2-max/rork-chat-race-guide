@@ -620,7 +620,7 @@ export default {
       changes: "Policy Changes",
       changesText: "We may update this policy from time to time. We will notify you of significant changes via the app or email.",
       contact: "Contact Us",
-      contactText: "If you have questions about this privacy policy, please contact us at support@purrly.app.",
+      contactText: "If you have questions about this privacy policy, please contact us at contact@inferencevision.store.",
     },
     terms: {
       intro: "By using Purrly, you agree to these terms and conditions. Please read them carefully before using our services.",
@@ -660,7 +660,7 @@ export default {
       q7: "The breed scanner isn't accurate. What should I do?",
       a7: "For best results, use a clear, well-lit photo showing your cat's full face. Mixed-breed cats may show multiple breed matches. The scanner is for entertainment and informational purposes.",
       q8: "How do I contact support?",
-      a8: "You can reach our support team at support@purrly.app. We typically respond within 24-48 hours.",
+      a8: "You can reach our support team at contact@inferencevision.store. We typically respond within 24-48 hours.",
     },
     about: {
       tagline: "The ultimate companion app for cat lovers",
@@ -684,7 +684,7 @@ export default {
       teamTitle: "The Team",
       teamText: "Purrly is developed by InferenceVision, a team passionate about technological innovation in service of animal welfare.",
       contactTitle: "Contact Us",
-      contactEmail: "support@purrly.app",
+      contactEmail: "contact@inferencevision.store",
       contactWebsite: "inferencevision.store",
       madeWith: "Made with love for cats",
       copyright: "© 2025 InferenceVision. All rights reserved.",

@@ -1,6 +1,8 @@
 # Purrly — landing page web (SEO)
 
-Page d'atterrissage statique, déployable telle quelle sur `purrly.app`.
+Page d'atterrissage statique, à déployer dans `https://inferencevision.store/purrly/`.
+
+> ⚠️ `purrly.app` est un site tiers sans lien avec l'app : ne jamais l'utiliser.
 
 ## Contenu
 - `index.html` — page FR (locale principale)
@@ -16,7 +18,7 @@ Page d'atterrissage statique, déployable telle quelle sur `purrly.app`.
 
 ## Déploiement
 Statique pur — déployable sur Vercel, Netlify, Cloudflare Pages ou tout hébergeur :
-servir le dossier `web/` à la racine de `purrly.app`. Les routes `/terms` et
-`/privacy` (référencées dans le footer + métadonnées App Store) restent à créer.
+servir le dossier `web/` sous `https://inferencevision.store/purrly/` (ce dossier sert
+déjà `terms.html`, `privacy.html` et `support.html`, mais pas encore de page d'accueil).
 
 > ⚠️ Vérifie l'ID App Store (`6758865155`) et l'URL apps.apple.com avant mise en ligne.
