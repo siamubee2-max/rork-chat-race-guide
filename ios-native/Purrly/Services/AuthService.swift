@@ -59,7 +59,7 @@ final class AuthService{
         try? KeychainStore.save("uitest-token", for: .accessToken)
         currentUser = UserProfile(
             id: "uitest-user",
-            email: "uitest@purrly.app",
+            email: "uitest@inferencevision.store",
             name: "UITest",
             subscriptionTier: .pro,
             // Fixture : expiration lointaine — la règle serveur (et donc

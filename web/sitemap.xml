@@ -2,15 +2,15 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://purrly.app/</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://purrly.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://purrly.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://purrly.app/"/>
+    <loc>https://inferencevision.store/purrly/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://inferencevision.store/purrly/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inferencevision.store/purrly/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://inferencevision.store/purrly/"/>
   </url>
   <url>
-    <loc>https://purrly.app/en/</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://purrly.app/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://purrly.app/en/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://purrly.app/"/>
+    <loc>https://inferencevision.store/purrly/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://inferencevision.store/purrly/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://inferencevision.store/purrly/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://inferencevision.store/purrly/"/>
   </url>
 </urlset>

@@ -24,7 +24,7 @@ enum AppConfiguration {
     }
 
     static var demoEmail: String {
-        (Bundle.main.object(forInfoDictionaryKey: "DEMO_EMAIL") as? String) ?? "demo@purrly.app"
+        (Bundle.main.object(forInfoDictionaryKey: "DEMO_EMAIL") as? String) ?? "demo@inferencevision.store"
     }
 
     static var isSupabaseConfigured: Bool {

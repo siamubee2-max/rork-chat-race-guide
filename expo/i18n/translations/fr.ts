@@ -620,7 +620,7 @@ export default {
       changes: "Modifications de la politique",
       changesText: "Nous pouvons mettre à jour cette politique. Nous vous informerons des changements importants via l'application ou par e-mail.",
       contact: "Nous contacter",
-      contactText: "Si vous avez des questions sur cette politique de confidentialité, contactez-nous à support@purrly.app.",
+      contactText: "Si vous avez des questions sur cette politique de confidentialité, contactez-nous à contact@inferencevision.store.",
     },
     terms: {
       intro: "En utilisant Purrly, vous acceptez ces conditions. Veuillez les lire attentivement avant d'utiliser nos services.",
@@ -660,7 +660,7 @@ export default {
       q7: "Le scanner de race n'est pas précis. Que faire ?",
       a7: "Pour de meilleurs résultats, utilisez une photo claire et bien éclairée montrant le visage complet de votre chat. Les chats de race mixte peuvent afficher plusieurs correspondances. Le scanner est à titre informatif et divertissant.",
       q8: "Comment contacter le support ?",
-      a8: "Vous pouvez joindre notre équipe de support à support@purrly.app. Nous répondons généralement sous 24 à 48 heures.",
+      a8: "Vous pouvez joindre notre équipe de support à contact@inferencevision.store. Nous répondons généralement sous 24 à 48 heures.",
     },
     about: {
       tagline: "L'application compagnon ultime pour les amoureux des chats",
@@ -684,7 +684,7 @@ export default {
       teamTitle: "L'équipe",
       teamText: "Purrly est développée par InferenceVision, une équipe passionnée par l'innovation technologique au service du bien-être animal.",
       contactTitle: "Nous contacter",
-      contactEmail: "support@purrly.app",
+      contactEmail: "contact@inferencevision.store",
       contactWebsite: "inferencevision.store",
       madeWith: "Fait avec amour pour les chats",
       copyright: "© 2025 InferenceVision. Tous droits réservés.",

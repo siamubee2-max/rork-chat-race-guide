@@ -152,7 +152,8 @@ corriger `name.txt` avant upload.
 4. Build 41 rattaché à la version 1.0.4 ; What's New importé (en-US, fr-FR
    depuis `fastlane/metadata/*/release_notes.txt`) ; App Review notes
    réécrites (API) avec compte démo vérifié (`review@purrly.app` — existe,
-   confirmé, non banni dans `auth.users`).
+   confirmé, non banni dans `auth.users`). **Remplacé le 2026-12-07, voir
+   « Compte de revue » plus bas.**
 5. Préflight : **19/19**.
 
 **Piège corrigé — age rating (le vrai blocage de soumission) :** la version
@@ -209,9 +210,9 @@ Après `resolve-issues`, la version passe `Prepare For Submission` →
 `Ready For Review`, et la soumission est acceptée.
 
 **Vérifications live du build 43 (clé anon et URL réellement embarquées) :**
-- `review@purrly.app` / `AppReview2026!` → HTTP 200, `subscription_tier=pro`,
+- `review@purrly.app` / (mot de passe retiré du dépôt) → HTTP 200, `subscription_tier=pro`,
   expiration 2125-01-01.
-- `demo@purrly.app` / `Demo1234!` → HTTP 200.
+- `demo@purrly.app` / (mot de passe retiré du dépôt) → HTTP 200.
 - Edge function `ai-chat` → HTTP 200 avec une vraie réponse FR.
 - RevenueCat (clé publique du build) → `product_entitlement_mapping` 200 : 11 produits
   mappés sur l'entitlement `premium` ; offering `default` 200 avec 6 packages
@@ -259,11 +260,13 @@ Texte prêt à coller dès que le fil se rouvre :
 > network error, regardless of the account used.
 >
 > Build 43, submitted with this reply, ships the correct production
-> configuration. We verified the sign-in flow end to end on a clean install of
-> that build: the demo account listed in App Review Information signs in
-> successfully and reaches the main app, where the AI assistant and the other
-> features work normally. In-app purchases are also fully configured in this
-> build.
+> configuration. With that configuration, the demo account listed in App Review
+> Information signs in successfully against our production backend, and the AI
+> assistant and the in-app purchase catalogue respond normally. We have also
+> updated the demo account in App Review Information.
+>
+> On iPad, on the first screen (language selection), please tap directly on the
+> language name to continue.
 >
 > Please review build 43. Reply here if you need anything else from us.
 >
@@ -304,3 +307,37 @@ Bilan des tests après correction :
 la cause du refus 2.1(a) ; ces correctifs de finition (tap + localisation) ne
 justifient pas de retirer la version du processus de vérification. Ils partent
 en 1.0.5 avec la déclaration d'âge corrigée (UGC + messagerie).
+
+## Compte de revue — changement de domaine (2026-12-07)
+
+**`purrly.app` n'appartient pas au projet.** C'est le site d'un autre produit
+(« Purrly - curl up. let it out. don't hold back. »). Les adresses
+`demo@purrly.app` et `review@purrly.app` existent bien dans `auth.users`
+(confirmées, non bannies), mais leurs e-mails de confirmation et de
+réinitialisation arrivent chez ce tiers, qui pourrait en prendre le contrôle.
+Le domaine du projet est **`inferencevision.store`** (assistance, conditions,
+confidentialité, métadonnées fastlane).
+
+**Nouveau compte de revue : `demo@inferencevision.store`.** À faire :
+1. Créer le compte, confirmé et en premium :
+   `DEMO_ACCOUNT_EMAIL=demo@inferencevision.store DEMO_ACCOUNT_PASSWORD=… node expo/scripts/setup-demo-account.js`
+   (exige `EXPO_PUBLIC_SUPABASE_URL` et `SUPABASE_SERVICE_ROLE_KEY` dans `expo/.env`),
+   ou Supabase → Authentication → Users → Add user (« Auto Confirm User »).
+2. Tester la connexion dans l'app (ou `LoginSmokeUITest` avec
+   `PURRLY_DEMO_EMAIL` / `PURRLY_DEMO_PASSWORD`).
+3. App Store Connect → 1.0.4 → « Informations utiles à la vérification de
+   l'app » : saisir cette adresse et ce mot de passe.
+4. Bannir ou supprimer `demo@purrly.app` et `review@purrly.app`, dont les mots
+   de passe figurent dans l'historique git.
+
+**Corrigé dans le dépôt :** e-mail de démo par défaut (iOS, script Expo),
+fixture de test UI, e-mail d'assistance de l'app Expo
+(`contact@inferencevision.store`, celui publié sur
+`inferencevision.store/purrly/support.html`), URL du site `web/`
+(`inferencevision.store/purrly/`) et liens conditions / confidentialité.
+`LoginSmokeUITest` n'a plus de mot de passe codé en dur : il lit
+`PURRLY_DEMO_PASSWORD` et est ignoré sans lui.
+
+**À vérifier :** l'app iOS native affiche `support@inferencevision.store`
+(`ModerationStore.supportEmail`) alors que la page d'assistance publie
+`contact@inferencevision.store`. Confirmer que les deux boîtes existent.

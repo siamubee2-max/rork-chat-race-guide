@@ -16,7 +16,7 @@ const { createClient } = require('@supabase/supabase-js');
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const DEMO_EMAIL = process.env.DEMO_ACCOUNT_EMAIL ?? 'demo@purrly.app';
+const DEMO_EMAIL = process.env.DEMO_ACCOUNT_EMAIL ?? 'demo@inferencevision.store';
 const DEMO_PASSWORD = process.env.DEMO_ACCOUNT_PASSWORD;
 
 if (!SUPABASE_URL || !SERVICE_KEY || !DEMO_PASSWORD) {

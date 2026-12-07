@@ -22,11 +22,13 @@ final class LoginSmokeUITest: XCTestCase {
     /// Compte de démonstration transmis à l'App Review. Surchargeable par
     /// variables d'environnement pour ne rien figer dans le code de test.
     private var demoEmail: String {
-        ProcessInfo.processInfo.environment["PURRLY_DEMO_EMAIL"] ?? "review@purrly.app"
+        ProcessInfo.processInfo.environment["PURRLY_DEMO_EMAIL"] ?? "demo@inferencevision.store"
     }
 
-    private var demoPassword: String {
-        ProcessInfo.processInfo.environment["PURRLY_DEMO_PASSWORD"] ?? "AppReview2026!"
+    /// Jamais de mot de passe dans le dépôt : fourni uniquement par
+    /// `PURRLY_DEMO_PASSWORD`. Sans lui, le test est ignoré (XCTSkip).
+    private var demoPassword: String? {
+        ProcessInfo.processInfo.environment["PURRLY_DEMO_PASSWORD"]
     }
 
     override func setUp() {
@@ -40,7 +42,11 @@ final class LoginSmokeUITest: XCTestCase {
         app.launch()
     }
 
-    func testLiveLoginWithDemoAccountReachesMainApp() {
+    func testLiveLoginWithDemoAccountReachesMainApp() throws {
+        guard let password = demoPassword, !password.isEmpty else {
+            throw XCTSkip("PURRLY_DEMO_PASSWORD non défini : test de connexion live ignoré")
+        }
+
         // 1. Écran de sélection de langue (premier lancement sur simulateur neuf).
         let englishButton = app.buttons["English"]
         if englishButton.waitForExistence(timeout: 10) {
@@ -64,7 +70,7 @@ final class LoginSmokeUITest: XCTestCase {
         let secure = app.secureTextFields.firstMatch
         XCTAssertTrue(secure.waitForExistence(timeout: 5), "Champ mot de passe attendu")
         secure.tap()
-        secure.typeText(demoPassword)
+        secure.typeText(password)
 
         // Identifiant stable : après le choix de la langue l'interface bascule
         // dans la langue choisie, donc le libellé du bouton change.

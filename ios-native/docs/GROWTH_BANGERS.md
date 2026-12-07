@@ -111,7 +111,7 @@ dégrade proprement (réseau KO = message non bloquant, pas d'écran figé).
 **Checklist resoumission :**
 1. Soumettre le **build natif** (pas l'Expo) — c'est lui qui passe le lancement iPad.
 2. **Notes de vérification** : fournir un **compte démo fonctionnel**
-   (ex. `demo@purrly.app` + mot de passe) pour que le reviewer dépasse le login,
+   (ex. `demo@inferencevision.store` + mot de passe) pour que le reviewer dépasse le login,
    sinon risque « unable to proceed » même sans bug.
 3. Vérifier le rendu iPad de chaque écran clé (portrait verrouillé = OK App Store).
 4. Tester sur iPad **après install propre** (désinstaller toute version précédente).
