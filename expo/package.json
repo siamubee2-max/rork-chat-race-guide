@@ -75,6 +75,7 @@
     "typescript": "~5.9.2"
   },
   "overrides": {
+    "css-select": "7.0.0",
     "tar": "8.0.5",
     "image-size": "2.3.0",
     "undici": "6.29.1",

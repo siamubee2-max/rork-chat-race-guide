@@ -28,6 +28,9 @@ This creates `profiles` (+ hardened RLS: tier/expiry service-role-only), the
 `handle_new_user` trigger, and the `kie_daily_usage` / `ai_daily_usage` quota
 tables + RPCs.
 
+Then apply `supabase/migrations/20261228_content_report_alert.sql` (moderation alert):
+its header lists the Edge Function and the two Vault secrets it needs.
+
 ### 3. Set secrets on the NEW project
 ```
 supabase secrets set --project-ref <NEW_REF> \

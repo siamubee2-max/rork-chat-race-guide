@@ -38,3 +38,34 @@ jobs:
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+  supabase-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18
+
+      - name: Edge Function tests
+        run: node --test supabase/functions/_shared/*.test.ts
+
+      - name: Migration tests
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+        run: ./supabase/tests/run.sh
