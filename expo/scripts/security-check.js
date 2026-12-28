@@ -42,6 +42,11 @@ const checks = [
     pattern: /Password\s*:.*DEMO_PASSWORD/,
     message: 'Demo setup script must not print the configured password to logs.',
   },
+  {
+    file: '../.mcp.json',
+    pattern: /"https:\/\/mcp\.supabase\.com\/(?![^"]*[?&]read_only=true(?:[&"]))[^"]*"/,
+    message: 'The committed Supabase MCP server must be read-only (read_only=true in its URL).',
+  },
 ];
 
 const failures = [];
